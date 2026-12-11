@@ -26,20 +26,29 @@ not weaken or break the build.
 
 Prerequisites: Git and `curl`. The commands below install `elan` (Lean's
 toolchain manager), select the version pinned in `lean-toolchain`, download
-Mathlib, and check every proof.
+the prebuilt Mathlib files for the pinned version, and check every proof.
 
 ```bash
 git clone https://github.com/rajak73/Welcome-in-SDE-world.git
 cd Welcome-in-SDE-world
 curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y
 source "$HOME/.elan/env"
-lake update
+lake exe cache get   # download prebuilt Mathlib .olean files (minutes, not hours)
 lake build
 lake exe welcome-sde-world
 ```
 
-If `elan` is already installed, start with `lake update`. To check one file
-while editing, run for example:
+If `elan` is already installed, start with `lake exe cache get`. Lake reads
+the exact dependency versions from the committed `lake-manifest.json`, so no
+update step is needed. Skipping `lake exe cache get` still works, but Lake then
+compiles Mathlib from source, which can take hours.
+
+Don't run `lake update` for a normal build: it re-resolves dependencies and can
+rewrite `lake-manifest.json` to newer commits that no longer match the pinned
+toolchain. Use it only when you intend to upgrade, and bump `lean-toolchain`
+and the Mathlib `rev` in `lakefile.toml` together when you do.
+
+To check one file while editing, run for example:
 
 ```bash
 lake env lean WelcomeSDEWorld/Proofbook/Parity.lean
@@ -58,7 +67,8 @@ ReviewLab/README.md
 Main.lean
 ```
 
-GitHub Actions runs `lake build` on every push and pull request.
+GitHub Actions ([`lean-action`](https://github.com/leanprover/lean-action))
+fetches the Mathlib cache and runs `lake build` on every push and pull request.
 
 ## A proof, line by line
 
