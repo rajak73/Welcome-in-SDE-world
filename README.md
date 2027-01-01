@@ -19,6 +19,11 @@ not weaken or break the build.
 - **Verified algorithms:** accumulator-based reverse and tail-recursive map,
   proved equivalent to `List.reverse` and `List.map`, with length and
   round-trip properties.
+- **Verified counting:** `countWhere` counts the elements that satisfy a Boolean
+  predicate, with proofs that the count is at most the length
+  (`countWhere_le_length`), adds over append (`countWhere_append`), commutes
+  with `map` (`countWhere_map`), and that a predicate and its complement add up
+  to the length (`countWhere_complement`).
 - **Proof Review Lab:** realistic flawed proof attempts covering omitted
   assumptions, false statements, missing base cases, and boundary cases.
 
@@ -69,6 +74,9 @@ Main.lean
 
 GitHub Actions ([`lean-action`](https://github.com/leanprover/lean-action))
 fetches the Mathlib cache and runs `lake build` on every push and pull request.
+Lean only warns about `sorry`, so before the build CI also fails if any `.lean`
+file contains the word `sorry` or `admit` (Markdown files such as the Review
+Lab are not scanned).
 
 ## A proof, line by line
 

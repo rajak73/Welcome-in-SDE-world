@@ -12,6 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Lean only warns on `sorry`, so `lake build` alone would pass with one.
+      # .lake is skipped so Mathlib's sources are not scanned.
+      - name: No sorry or admit in .lean files
+        run: |
+          status=0
+          grep -rnw --include='*.lean' --exclude-dir=.lake -e sorry -e admit . || status=$?
+          case $status in
+            0) echo "::error::Remove the sorry/admit listed above."; exit 1 ;;
+            1) echo "No sorry or admit in any .lean file." ;;
+            *) exit "$status" ;;
+          esac
       - uses: leanprover/lean-action@v1
         with:
           build: true
